@@ -39,85 +39,39 @@ function upcoming(){let a=['year','academic','career'].flatMap(k=>state[k].filte
 function dashboard(){let g=selected('goals'),n=g.filter(x=>x.done).length,h=state.habits,hc=h.filter(x=>x.days?.[date]).length,spent=sum(tx().filter(x=>x.type==='Expense'),x=>x.amount),budget=Number(state.budgets[month()]||0),yp=state.year.length?Math.round(sum(state.year,x=>x.progress)/state.year.length):0,p=selected('planner').sort((a,b)=>a.time.localeCompare(b.time));return '<section class="hero"><div><p class="eyebrow">'+esc(fmtDate(date))+'</p><h1>Hello, '+esc((session?.user?.email||'there').split('@')[0].split(/[._-]/)[0]) +'. <span style="color:#68825d">✳</span></h1><p class="subtitle">A little progress every day. Make today a day your future self will thank you for.</p>'+add('goals','Plan my day')+'</div><div class="hero-art" aria-hidden="true">❋</div></section><div class="stats">'+stat('Daily goals',n+'/'+g.length,per(n,g.length),'Tasks completed','◎')+stat('Habits',hc+'/'+h.length,per(hc,h.length),'Daily consistency','✓')+stat('Budget remaining',budget?money(budget-spent):'Not set',budget?per(budget-spent,budget):null,budget?money(spent)+' spent':'Set a monthly budget','₹')+stat('2027 goals',yp+'%',yp,state.year.length+' goals in progress','⚑')+'</div><div class="columns">'+card("Today's priorities",g.length?g.slice().sort((a,b)=>(a.priority==='Top priority'?-1:1)-(b.priority==='Top priority'?-1:1)).slice(0,5).map(x=>row('goals',x,true)).join(''):empty('No goals yet. Add your first small step.'),link('goals'))+card('Today’s habits',h.length?h.slice(0,5).map(x=>habitRow(x)).join(''):empty('Create a habit you want to practice.'),link('habits'))+'</div><div class="columns">'+card('Weekly consistency',bars(lastDays(7)),link('analytics'))+card('Today’s schedule',p.length?p.slice(0,4).map(x=>row('planner',x,true)).join(''):empty('Your day is open. Make time for the things that matter.'),link('planner'))+'</div><div class="columns"><section class="card quote"><div class="eyebrow">A gentle reminder</div><h2>“You don’t need a perfect day to make meaningful progress.”</h2></section>'+card('Evening reflection',state.journal[date]?.proud?'<p class="subtitle">'+esc(state.journal[date].proud)+'</p>':empty('What is one thing you are proud of today?'),link('journal','Reflect'))+'</div>'+upcoming()}
 function monthCalendar(){let [y,m]=date.split('-').map(Number),first=new Date(y,m-1,1).getDay(),days=new Date(y,m,0).getDate();return '<div class="split" style="justify-content:space-between;margin-bottom:10px"><button class="secondary" data-month="-1">‹</button><h3>'+new Date(y,m-1,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'})+'</h3><button class="secondary" data-month="1">›</button></div><div class="calendar">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>'<div class="weekday">'+x+'</div>').join('')+'<div></div>'.repeat(first)+Array.from({length:days},(_,i)=>{let d=day(new Date(y,m-1,i+1)),n=state.planner.filter(x=>x.date===d).length;return '<button class="calday '+(d===date?'active':'')+'" data-date="'+d+'">'+(i+1)+(n?'<small>'+n+' planned</small>':'')+'</button>'}).join('')+'</div>'}
 function basics(k){let s=specs[k],a=['goals','planner'].includes(k)?selected(k):state[k];if(k==='goals')return head(s.title,s.desc,add(k))+'<div class="stats">'+stat('Completed',a.filter(x=>x.done).length,null,'Today')+stat('Remaining',a.filter(x=>!x.done).length,null,'Today')+stat('Top priorities',a.filter(x=>x.priority==='Top priority').length,null,'Today')+stat('Completion',per(a.filter(x=>x.done).length,a.length)+'%',per(a.filter(x=>x.done).length,a.length),fmtDate(date))+'</div>'+card('Goals for '+fmtDate(date),a.length?a.map(x=>row(k,x,true)).join(''):empty('Start with one achievable goal.'));if(k==='planner')return head(s.title,s.desc,add(k))+'<div class="columns">'+card('Calendar',monthCalendar())+card(fmtDate(date),a.length?a.sort((x,y)=>x.time.localeCompare(y.time)).map(x=>row(k,x,true)).join(''):empty('No events planned for this date.'))+'</div>'+card('This week',lastDays(7,day(new Date(new Date(date+'T12:00').getTime()+6*864e5))).map(d=>'<div class="listrow"><div class="rowbody"><strong>'+esc(fmtDate(d))+'</strong><small>'+state.planner.filter(x=>x.date===d).length+' events</small></div><button class="secondary" data-date="'+d+'">Open</button></div>').join(''));return head(s.title,s.desc,add(k))+card('Your '+s.title.toLowerCase(),a.length?a.map(x=>row(k,x,['career','academic','wins'].includes(k))).join(''):empty('Add an entry to get started.'))}
-function habits() {
-  const h = state.habits;
-  const selected = date < '2027-01-01'
-    ? '2027-01-01'
-    : date > '2027-12-31'
-    ? '2027-12-31'
-    : date;
-
-  const dt = new Date(selected + 'T12:00:00');
-  const m = dt.getMonth();
-
-  const daysInMonth = new Date(2027, m + 1, 0).getDate();
-
-  const ds = Array.from(
-    {length: daysInMonth},
-    (_, i) => day(new Date(2027, m, i + 1))
-  );
-
-  const monthLabel = dt.toLocaleDateString('en-IN', {
-    month: 'long',
-    year: 'numeric'
-  });
-
-  const shortDate = d => new Date(d + 'T12:00:00')
-    .toLocaleDateString('en-IN', {
-      day: 'numeric',
-      month: 'short'
-    });
-
-  const prev = m > 0
-    ? '<button class="secondary" data-date="' +
-      day(new Date(2027, m - 1, 1)) +
-      '">Previous month</button>'
-    : '<button class="secondary" disabled>Previous month</button>';
-
-  const next = m < 11
-    ? '<button class="secondary" data-date="' +
-      day(new Date(2027, m + 1, 1)) +
-      '">Next month</button>'
-    : '<button class="secondary" disabled>Next month</button>';
-
-  const controls =
-    '<div class="split" style="justify-content:space-between;margin-bottom:12px">' +
-    prev + next + '</div>';
-
-  const table =
-    '<div class="tablewrap"><table><thead><tr><th>Habit</th>' +
-    ds.map(d => '<th>' + shortDate(d) + '</th>').join('') +
-    '</tr></thead><tbody>' +
-    h.map(x =>
-      '<tr><td>' + esc(x.title) + '</td>' +
-      ds.map(d =>
-        '<td><input type="checkbox" data-habit="' +
-        x.id + ':' + d + '" aria-label="' +
-        esc(x.title + ' ' + d) + '" ' +
-        (x.days?.[d] ? 'checked' : '') +
-        '></td>'
-      ).join('') +
-      '</tr>'
-    ).join('') +
-    '</tbody></table></div>';
-
-  return head(
-    specs.habits.title,
-    specs.habits.desc,
-    add('habits')
-  ) +
-    '<div class="columns">' +
-    card('Habits for ' + shortDate(selected),
-      h.length
-        ? h.map(x => habitRow(x, selected)).join('')
-        : empty('Add your first habit.')
-    ) +
-    card('Consistency',
-      bars(lastDays(7, selected)
-        .filter(d => d >= '2027-01-01'))
-    ) +
-    '</div>' +
-    card(monthLabel, controls + table);
+// Custom habit tracking dates are saved in the account's existing cloud data.
+function validHabitDate(d){
+  if(typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;
+  const parsed=new Date(d+'T12:00:00');
+  return !isNaN(parsed)&&day(parsed)===d;
+}
+function habitRangeDays(start,end){
+  if(!validHabitDate(start)||!validHabitDate(end)||start>end)return [];
+  const ds=[],current=new Date(start+'T12:00:00');
+  while(day(current)<=end&&ds.length<367){ds.push(day(current));current.setDate(current.getDate()+1)}
+  return ds;
+}
+function habits(){
+  const h=state.habits;
+  let start=state.habitRange?.start||'2027-01-01',end=state.habitRange?.end||'2027-01-31';
+  let ds=habitRangeDays(start,end);
+  if(!ds.length||ds.length>366){start='2027-01-01';end='2027-01-31';ds=habitRangeDays(start,end)}
+  const shortDate=d=>new Date(d+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+  const selected=date>=start&&date<=end?date:start;
+  const controls='<div class="formgrid"><label class="field">Start date<input type="date" id="habitStart" value="'+esc(start)+'"></label><label class="field">End date<input type="date" id="habitEnd" value="'+esc(end)+'"></label></div><div class="split"><button class="primary" type="button" onclick="applyHabitRange()">Apply date range</button><button class="secondary" type="button" onclick="resetHabitRange()">Reset to January 2027</button></div><p class="subtitle">'+ds.length+' days selected</p>';
+  const table='<div class="tablewrap"><table><thead><tr><th>Habit</th>'+ds.map(d=>'<th title="'+esc(d)+'">'+shortDate(d)+'</th>').join('')+'</tr></thead><tbody>'+h.map(x=>'<tr><td>'+esc(x.title)+'</td>'+ds.map(d=>'<td><input type="checkbox" data-habit="'+esc(x.id)+':'+d+'" aria-label="'+esc(x.title+' '+d)+'" '+(x.days?.[d]?'checked':'')+'></td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  return head(specs.habits.title,specs.habits.desc,add('habits'))+card('Choose your date range',controls)+'<div class="columns" style="margin-top:18px">'+card('Habits for '+shortDate(selected),h.length?h.map(x=>habitRow(x,selected)).join(''):empty('Add your first habit.'))+card('Weekly consistency',bars(lastDays(7,selected).filter(d=>d>=start)))+'</div>'+card('Habit tracker · '+shortDate(start)+' '+start.slice(0,4)+' – '+shortDate(end)+' '+end.slice(0,4),table);
+}
+function applyHabitRange(){
+  if(!activeUser)return;
+  const start=$('#habitStart').value,end=$('#habitEnd').value,ds=habitRangeDays(start,end);
+  if(!ds.length){toast('Choose valid dates with the end on or after the start.');return}
+  if(ds.length>366){toast('Select at most 366 days.');return}
+  state.habitRange={start,end};save();render();toast('Date range updated!');
+}
+function resetHabitRange(){
+  if(!activeUser)return;
+  state.habitRange={start:'2027-01-01',end:'2027-01-31'};save();render();toast('January 2027 selected.');
 }
 function vision(){return head(specs.vision.title,specs.vision.desc,add('vision'))+(state.vision.length?'<div class="grid">'+state.vision.map(x=>'<article class="card vision">'+(x.image&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(x.image)?'<img src="'+esc(x.image)+'" alt="'+esc(x.title)+'">':'<div class="placeholder">✧</div>')+'<span class="pill">'+esc(x.category)+'</span><h2 style="margin-top:12px">'+esc(x.title)+'</h2><p>'+esc(x.notes)+'</p>'+edit('vision',x.id)+'</article>').join('')+'</div>':card('Your dreams belong here',empty('Add a photo, a quote or an affirmation. Make this space yours.'),add('vision')))}
 function finance(){let a=tx(),inc=sum(a.filter(x=>x.type==='Income'),x=>x.amount),exp=sum(a.filter(x=>x.type==='Expense'),x=>x.amount),b=Number(state.budgets[month()]||0);return head('Budget & finance','Know where your money goes. Plan for what matters.',add('transactions'))+'<div class="stats">'+stat('Monthly budget',money(b),null,month())+stat('Expenses',money(exp),b?per(exp,b):null,b&&exp>b?'Over budget':'This month')+stat('Income',money(inc),null,'This month')+stat('Net cash flow',money(inc-exp),null,'Income minus expenses')+'</div><div class="columns">'+card('Monthly budget','<form id="budgetForm" class="split"><input name="amount" type="number" min="0" step="0.01" value="'+b+'" aria-label="Monthly budget" required><button class="primary">Set budget</button></form><p class="subtitle">'+(b?money(b-exp)+' remaining':'Set your spending limit.')+'</p>'+categories.map(c=>{let amount=sum(a.filter(x=>x.type==='Expense'&&x.category===c),x=>x.amount),lim=state.limits[month()]?.[c]||0;return '<div class="listrow"><div class="rowbody"><strong>'+c+'</strong><small>'+money(amount)+(lim?' / '+money(lim)+(amount>lim?' · Over limit':''):'')+'</small>'+track(per(amount,lim||exp))+'</div><input style="width:90px" type="number" min="0" data-limit="'+c+'" placeholder="Limit ₹" value="'+(lim||'')+'" aria-label="'+c+' limit"></div>'}).join(''))+card('Needs vs. wants',stat('Needs',money(sum(a.filter(x=>x.type==='Expense'&&x.need==='Need'),x=>x.amount)),null,'Essential spending')+stat('Wants',money(sum(a.filter(x=>x.type==='Expense'&&x.need==='Want'),x=>x.amount)),null,'Optional spending'))+'</div>'+card('Transactions',a.length?a.slice().sort((x,y)=>y.date.localeCompare(x.date)).map(x=>'<div class="listrow"><div class="rowbody"><strong>'+esc(x.title)+'</strong><small>'+esc(x.date+' · '+x.category+' · '+x.need)+'</small></div><span class="price '+(x.type==='Expense'?'negative':'positive')+'">'+(x.type==='Expense'?'−':'+')+money(x.amount)+'</span>'+edit('transactions',x.id)+'</div>').join(''):empty('No transactions in this month.'),add('transactions'))+'<div class="columns" style="margin-top:18px">'+card('Savings goals',state.savings.length?state.savings.map(x=>'<div class="listrow"><div class="rowbody"><strong>'+esc(x.title)+'</strong><small>'+money(x.saved)+' of '+money(x.target)+'</small>'+track(per(x.saved,x.target))+'</div>'+edit('savings',x.id)+'</div>').join(''):empty('Save towards something meaningful.'),add('savings'))+card('Wishlist',state.wishlist.length?state.wishlist.map(x=>'<div class="listrow"><div class="rowbody"><strong>'+esc(x.title)+'</strong><small>'+money(x.amount)+' · '+esc(x.notes)+'</small></div>'+edit('wishlist',x.id)+'</div>').join(''):empty('Add something you want to save for.'),add('wishlist'))+'</div>'+card('Monthly financial review',field(['review','What did I learn about spending this month?','textarea'],state.audit[month()]?.finance||'','financeReview'))}
