@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project 2027 — Personal Life OS</title><link rel="stylesheet" href="style.css"></head><body>
+<section id="authGate" class="auth-shell">
+ <div class="auth-brand"><span class="mark">✳</span><span>PROJECT <b>2027</b><small>PERSONAL LIFE OS</small></span></div>
+ <div class="auth-card">
+  <p class="eyebrow">Your personal space</p><h1 id="authTitle">Welcome back.</h1>
+  <p class="subtitle" id="authSubtitle">Sign in to plan, reflect and grow.</p>
+  <form id="gateForm">
+   <label class="field" id="emailField">Email address<input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+   <label class="field" id="passwordField">Password<input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required></label>
+   <label id="rememberField" class="remember"><input type="checkbox" id="remember" checked> Remember me</label>
+   <button class="primary auth-submit" id="gateSubmit">Sign in</button>
+  </form>
+  <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
+  <div class="auth-links"><button type="button" id="authSwitch">Create account</button><button type="button" id="authForgot">Forgot password?</button></div>
+ </div>
+ <p class="auth-note">Dream. Plan. Act. Reflect. Grow.</p>
+</section><div id="workspace" hidden>
+<aside id="sidebar"><div class="brand"><span class="mark">✳</span><div>PROJECT <b>2027</b><small>PERSONAL LIFE OS</small></div></div><nav id="nav"></nav><div class="side-foot"><button data-page="settings">⚙ &nbsp; Settings & sync</button><div class="profile"><span id="profileInitial">A</span><div><span id="profileName">My account</span><small>My personal space</small></div></div></div></aside>
+<main><header><div class="header-left"><button id="menu" aria-label="Open menu">☰</button><span id="crumb">Overview</span></div><div class="header-right"><span id="saveStatus">Connecting…</span><input id="date" type="date" aria-label="Selected date"></div></header><div id="content"></div><footer>Dream. Plan. Act. Reflect. Grow. <span>✳</span></footer></main>
+<dialog id="dialog"><form id="entryForm"><div class="dialog-head"><h2 id="dialogTitle"></h2><button type="button" id="close" aria-label="Close">×</button></div><div id="fields"></div><div class="actions"><button type="button" id="cancel" class="secondary">Cancel</button><button class="primary" type="submit">Save entry</button></div></form></dialog></div><div id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script></body></html>
